@@ -37,8 +37,6 @@ def sample_tables():
 def raw_fixture(out):
     out.mkdir(parents=True, exist_ok=True)
     for name, frame in sample_tables().items():
-        if name == "train":
-            frame = frame.drop(columns="sales")
         frame.to_csv(out / f"{name}.csv", index=False)
 
 def mock_features(rows, origin):

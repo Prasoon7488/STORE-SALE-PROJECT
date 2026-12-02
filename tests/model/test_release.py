@@ -50,3 +50,27 @@ def test_gate_recomputes_metrics_and_checks_metadata(release):
     del m["libraries"]
     with pytest.raises(ValueError,match="Missing metric fields"):
         validate_metrics(m)
+
+def test_split_metrics_and_selected_features_are_published_consistently(release):
+    folder=release/"bundle"
+    metadata=read_json(folder/"metrics.json")
+    scores=pd.read_csv(folder/"metrics_by_split.csv").set_index("split")
+    importance=pd.read_csv(folder/"feature_importance.csv")
+
+    assert set(scores.index)=={"train_sample","validation","test_holdout"}
+    for split,values in metadata["metrics_by_split"].items():
+        np.testing.assert_allclose(scores.loc[split,list(values)],list(values.values()))
+    assert set(importance.feature)==set(FEATURES)
+    assert importance.mae_increase_mean.is_monotonic_decreasing
+    assert np.isfinite(importance[["mae_increase_mean","mae_increase_std"]]).all().all()
+
+    selection=metadata["selection"]["feature_selection"]
+    assert (metadata["selected_features"] != FEATURES)==selection["reduced_accepted"]
+    assert selection["reduced_accepted"] == (selection["reduced_validation_mae"] < selection["full_validation_mae"])
+
+def test_quality_gate_rejects_wrong_split_even_with_good_model_scores(release):
+    metadata=read_json(release/"bundle/metrics.json")
+    metadata["partitions"]["fit"]["dates"]-=1
+    metadata["partitions"]["validation"]["dates"]+=1
+    with pytest.raises(ValueError,match="70/10/20"):
+        validate_metrics(metadata)

@@ -18,6 +18,9 @@ def settings():
     secret = os.environ["JWT_SECRET"]
     if len(secret.encode()) < 32:
         raise ValueError("JWT_SECRET requires at least 32 bytes")
+    if os.environ.get("AUTH_BACKEND","env") == "cosmos":
+        from retail.api.identities import CosmosUsers
+        return secret, CosmosUsers()
     users = json.loads(os.environ["USERS_JSON"])
     if not users:
         raise ValueError("Configure at least one hashed identity")

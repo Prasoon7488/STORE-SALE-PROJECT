@@ -65,7 +65,7 @@ def smoke_container(image, folder, payload):
     files=docker("run","--rm","--entrypoint","python",image,"-c",
                  "import pathlib; print('\\n'.join(str(p) for p in pathlib.Path('/app').rglob('*') if p.is_file()))")
     allowed={"/app/requirements-serving.txt","/app/retail/__init__.py","/app/retail/contract.py","/app/retail/inference.py",
-             "/app/retail/passwords.py",*{"/app/retail/api/"+s+".py" for s in ("__init__","app","auth","store")}}
+             "/app/retail/passwords.py",*{"/app/retail/api/"+s+".py" for s in ("__init__","app","auth","store","identities")}}
     assert set(files.splitlines())==allowed, "Unexpected files in serving image"
     with tempfile.TemporaryDirectory() as tmp:
         _,users=accounts(Path(tmp),folder,os.environ.get("TRUSTED_MODEL_SHA256"))

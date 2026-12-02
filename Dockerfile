@@ -5,6 +5,7 @@ COPY requirements-serving.txt .
 RUN pip install --no-cache-dir -r requirements-serving.txt && useradd --system --uid 10001 --no-create-home retail
 COPY retail/__init__.py retail/contract.py retail/inference.py retail/passwords.py ./retail/
 COPY retail/api/__init__.py retail/api/auth.py retail/api/store.py retail/api/app.py ./retail/api/
+COPY retail/api/identities.py ./retail/api/
 RUN mkdir -p /app/artifacts
 USER 10001
 EXPOSE 8000

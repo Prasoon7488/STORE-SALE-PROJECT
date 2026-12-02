@@ -10,4 +10,5 @@
 !retail/api/__init__.py
 !retail/api/auth.py
 !retail/api/store.py
+!retail/api/identities.py
 !retail/api/app.py

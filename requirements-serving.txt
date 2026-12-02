@@ -1,0 +1,13 @@
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn==0.55.0
+python-multipart==0.0.34
+PyJWT==2.15.1
+python-dotenv==1.2.4
+azure-cosmos==4.17.1

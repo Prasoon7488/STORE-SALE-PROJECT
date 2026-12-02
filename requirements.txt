@@ -1,0 +1,6 @@
+-r requirements-serving.txt
+pyarrow==26.0.1
+matplotlib==3.11.2
+azure-storage-blob==12.31.1
+pytest==9.2.0
+httpx==0.28.1

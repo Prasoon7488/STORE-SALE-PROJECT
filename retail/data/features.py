@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from retail.contract import FEATURES, FEATURE_VERSION, HORIZON, KEY, read_json, split_dates, write_json
+from retail.contract import FEATURES, FEATURE_VERSION, HORIZON, KEY, read_json, three_way_split, write_json
 from retail.data.ingest import publish_dir, write_pointer
 
 DAY = pd.Timedelta(days=1)
@@ -88,9 +88,8 @@ def gold(silver_dir, lake):
         train = train.sort_values("date", kind="stable").set_index("date", drop=False)
         future = future.sort_values("date", kind="stable").set_index("date", drop=False)
         hist = History(train.reset_index(drop=True), load("stores"), load("oil"), load("holidays_events"))
-        outer, holdout = split_dates(train.date)
-        val_count = min(HORIZON * 2, max(1, len(outer) // 5))
-        parts = {"fit": outer[:-val_count], "validation": outer[-val_count:], "holdout": holdout,
+        fit, validation, holdout = three_way_split(train.date)
+        parts = {"fit": fit, "validation": validation, "holdout": holdout,
                  "forecast": pd.DatetimeIndex(future.date.unique()).sort_values()}
         with tempfile.TemporaryDirectory(dir=parent) as tmp:
             stage = Path(tmp) / "features"

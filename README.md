@@ -24,22 +24,22 @@ Activation selects the project interpreter. If PowerShell blocks activation, run
 
 ## Full integration
 
-Place the seven original CSVs in the project root or supply their folder to `--source`. Run these commands in the activated shell. Each training run needs a fresh output directory. The completed workspace already contains the full release.
+Place the seven original CSVs in the project root or supply their folder to `--source`. Run these commands in the activated shell. Each training run needs a fresh output directory. The version 2 feature release uses chronological 70% training, 10% validation and 20% test dates. Model selection and feature selection use validation only; final test scores are recorded once in `metrics.json`.
 
 ~~~powershell
 python -m retail.data.prepare --source . --lake lake
 python -m retail.data.eda --lake lake --out reports/eda
-python -m retail.ml.train --lake lake --out artifacts --scope full
-python -m retail.ml.verify artifacts
-python -m retail.api.publish --artifacts artifacts
-python -m workshop.accounts --artifacts artifacts --out .local/demo
+python -m retail.ml.train --lake lake --out artifacts-70-10-20 --scope full
+python -m retail.ml.verify artifacts-70-10-20
+python -m retail.api.publish --artifacts artifacts-70-10-20
+python -m workshop.accounts --artifacts artifacts-70-10-20 --out .local/demo-v2
 . .\scripts\emulators.ps1
 python -m retail.data.blob --lake lake
-python -m retail.api.publish --artifacts artifacts --backend cosmos
-python -m retail.api.identities --server-env .local/demo/server.env
+python -m retail.api.publish --artifacts artifacts-70-10-20 --backend cosmos
+python -m retail.api.identities --server-env .local/demo-v2/server.env
 $env:PROJECTION_BACKEND='cosmos'
 $env:AUTH_BACKEND='cosmos'
-python -m uvicorn retail.api.app:app --env-file .local/demo/server.env --host 127.0.0.1 --port 8001
+python -m uvicorn retail.api.app:app --env-file .local/demo-v2/server.env --host 127.0.0.1 --port 8001
 ~~~
 
 Bronze preserves the source bytes. Silver writes typed tables and quarantine. Gold writes row-level feature parts. Training saves the fitted pipeline, metrics, inventory forecasts and sample-ordered submission. The next commands publish SQLite and Cosmos projections, upload the lake to Azurite, provision salted demo identities, and start the protected API. Use a second terminal for requests.

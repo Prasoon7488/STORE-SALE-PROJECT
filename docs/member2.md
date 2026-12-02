@@ -10,7 +10,7 @@ Get-Content work/m2/model/metrics.json
 python -m pytest tests/model -q
 ~~~
 
-For the real batch use --lake lake --scope full and a fresh output directory. Inspect metrics.json, model.joblib, forecasts.parquet and submission.csv. Hand Member 3 the trusted bundle, digest through a trusted channel, feature version, coverage dates, library versions and one planned promotion request with its offline forecast. Call out any failed business gate. Each release has a unique version.
+For the real batch use --lake lake --scope full and a fresh output directory. Inspect metrics.json, model.joblib, forecasts.parquet and submission.csv. The split uses 70% training dates, the next 10% validation dates and the final 20% test dates. Candidate selection and three-repeat permutation feature importance use validation. A reduced feature set is accepted only if its validation MAE beats the full set. Training, validation and test metrics are saved separately. The final test set is scored after selection and is never used to choose features. Hand Member 3 the trusted bundle, digest through a trusted channel, feature version, coverage dates, library versions and one planned promotion request with its offline forecast. Call out any failed business gate. Each release has a unique version.
 
 ~~~powershell
 git switch feature/model-training

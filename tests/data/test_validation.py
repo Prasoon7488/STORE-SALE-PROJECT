@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from retail.contract import TABLES, split_dates
+from retail.contract import TABLES, split_dates, three_way_split
 from retail.data.ingest import clean, bronze, silver
 from workshop.fixtures import raw_fixture, sample_tables
 
@@ -47,3 +47,9 @@ def test_split_uses_unique_dates_even_with_unequal_counts():
     days=pd.date_range("2017-01-01",periods=10)
     train,holdout=split_dates(np.repeat(days,np.arange(10,0,-1))[::-1])
     assert len(train)==8 and len(holdout)==2 and train.max()<holdout.min()
+
+def test_three_way_split_uses_chronological_unique_dates():
+    dates=pd.date_range("2017-01-01",periods=20)
+    fit,validation,holdout=three_way_split(np.repeat(dates,3))
+    assert (len(fit),len(validation),len(holdout))==(14,2,4)
+    assert fit.max()<validation.min() and validation.max()<holdout.min()

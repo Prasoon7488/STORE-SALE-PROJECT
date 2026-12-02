@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from retail.contract import (CATEGORICAL, FEATURES, FEATURE_VERSION, HORIZON, NUMERIC, SEED, digest,
-                             now, runtime_versions, split_dates, write_json)
+                             now, runtime_versions, three_way_split, write_json)
 
 def sample_tables():
     rng = np.random.default_rng(SEED)
@@ -58,8 +58,8 @@ def mock_features(rows, origin):
 
 def gold_fixture(out):
     tables = sample_tables()
-    outer,holdout = split_dates(tables["train"].date)
-    dates = {"fit":outer[:-16],"validation":outer[-16:],"holdout":holdout,"forecast":tables["test"].date.unique()}
+    fit,validation,holdout = three_way_split(tables["train"].date)
+    dates = {"fit":fit,"validation":validation,"holdout":holdout,"forecast":tables["test"].date.unique()}
     parts = {}
     for name, days in dates.items():
         folder=out/name

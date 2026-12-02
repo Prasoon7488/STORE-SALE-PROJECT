@@ -23,6 +23,12 @@ def test_real_model_and_both_mae_gates(release):
     assert m["artifact_sha256"]==digest(folder/"model.joblib")
     p=m["partitions"]
     assert p["fit"]["end"] < p["validation"]["start"] <= p["validation"]["end"] < p["holdout"]["start"]
+    assert m["split_policy"]=="70/10/20 chronological unique dates"
+    assert m["metrics_by_split"]["test_holdout"]==m["candidate"]
+    assert set(m["selected_features"]).issubset(FEATURES)
+    assert set(m["feature_importance"])==set(FEATURES)
+    assert set(m["metrics_by_split"])=={"train_sample", "validation", "test_holdout"}
+    assert m["partitions"]["fit"]["dates"]==int(sum(m["partitions"][name]["dates"] for name in ("fit", "validation", "holdout"))*0.7)
     model=joblib.load(folder/"model.joblib")
     forecast=pd.read_parquet(folder/"forecasts.parquet")
     assert list(model.feature_names_in_)==FEATURES

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
 
-FEATURE_VERSION = "favorita-direct-v1"
+FEATURE_VERSION = "favorita-direct-v2"
 HORIZON = 16
 SEED = 42
 KEY = ["date", "store_nbr", "family"]
@@ -50,3 +50,14 @@ def split_dates(dates):
     train, holdout = ordered[:cut], ordered[cut:]
     assert train.max() < holdout.min()
     return train, holdout
+
+def three_way_split(dates):
+    from pandas import DatetimeIndex
+    ordered = DatetimeIndex(dates).unique().sort_values()
+    train_end = len(ordered) * 7 // 10
+    validation_end = len(ordered) * 8 // 10
+    if train_end < 2 or validation_end <= train_end or validation_end == len(ordered):
+        raise ValueError("At least ten distinct labeled dates are required")
+    train, validation, test = ordered[:train_end], ordered[train_end:validation_end], ordered[validation_end:]
+    assert train.max() < validation.min() and validation.max() < test.min()
+    return train, validation, test

@@ -1,5 +1,7 @@
 name: Retail CI
 on:
+  push:
+    branches: [publish/approved-project]
   pull_request:
     branches: [main]
 permissions:

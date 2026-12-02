@@ -17,7 +17,7 @@ def sample_tables():
         for store in (1,2):
             for family in ("BEVERAGES","BREAD/BAKERY"):
                 promo = int(rng.integers(0,6))
-                sales = 20 + 30*store + 55*(family == "BEVERAGES") + 5*day.dayofweek + 40*promo
+                sales = 20 + 30*store + 55*(family == "BEVERAGES") + 5*day.day_of_week + 40*promo
                 all_rows.append((len(all_rows), day, store, family, promo, float(sales)))
     rows = pd.DataFrame(all_rows,columns=["id","date","store_nbr","family","onpromotion","sales"])
     past = rows.date <= dates[-HORIZON-1]
@@ -42,7 +42,7 @@ def raw_fixture(out):
 def mock_features(rows, origin):
     f = rows.copy()
     f["origin"] = origin
-    f["day"], f["month"], f["year"], f["dow"] = f.date.dt.day,f.date.dt.month,f.date.dt.year,f.date.dt.dayofweek
+    f["day"], f["month"], f["year"], f["dow"] = f.date.dt.day,f.date.dt.month,f.date.dt.year,f.date.dt.day_of_week
     f["weekend"], f["payday"] = (f.dow>=5).astype(int),(f.day==15).astype(int)
     f["horizon"] = (f.date-origin).dt.days
     f["store_code"], f["cluster_code"] = f.store_nbr.astype(str),f.store_nbr.astype(str)

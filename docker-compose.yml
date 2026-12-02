@@ -4,6 +4,13 @@ services:
     env_file: ${RETAIL_ENV_FILE:-.local/demo/server.env}
     environment:
       ARTIFACT_DIR: /app/artifacts
+      PROJECTION_BACKEND: ${PROJECTION_BACKEND:-sqlite}
+      AUTH_BACKEND: ${AUTH_BACKEND:-env}
+      COSMOS_ENDPOINT: ${DOCKER_COSMOS_ENDPOINT:-http://host.docker.internal:8081}
+      COSMOS_KEY: ${COSMOS_KEY:-}
+      COSMOS_DATABASE: ${COSMOS_DATABASE:-day2_lab}
+      COSMOS_CONTAINER: ${COSMOS_CONTAINER:-gold_demand_summary}
+      COSMOS_USERS_CONTAINER: ${COSMOS_USERS_CONTAINER:-users}
     ports:
       - "127.0.0.1:18080:8000"
     volumes:

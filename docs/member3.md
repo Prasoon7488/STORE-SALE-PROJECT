@@ -1,5 +1,7 @@
 # Member 3 · Your serving and CI handover
 
+The verified full-model container is available at http://127.0.0.1:18080/docs. Use the viewer password in .local/demo/client.json there. Port 8000 currently belongs to a separate FastAPI application. The commands below start an independent fixture service on port 8001.
+
 Own retail/api, retail/passwords.py, Dockerfile, .dockerignore, docker-compose.yml, workshop/smoke.py, tests/api, the cross-module integration test and .github. Member 1 supplies the feature schema. Member 2 supplies a trusted fitted release. You can exercise your complete service before either handover.
 
 ## Independent development
@@ -11,15 +13,15 @@ python -m workshop.fixtures serving --out work/member3
 python -m retail.api.publish --artifacts work/member3
 python -m workshop.accounts --artifacts work/member3 --out .local/member3
 python -m pytest tests/api -q
-python -m uvicorn retail.api.app:app --env-file .local/member3/server.env --host 127.0.0.1 --port 8000
+python -m uvicorn retail.api.app:app --env-file .local/member3/server.env --host 127.0.0.1 --port 8001
 ~~~
 
 ## Authenticate and predict
 
-In another PowerShell terminal in the same directory use the following example. For the real release substitute .local/demo/client.json. Open http://127.0.0.1:8000/docs and select Authorize with the generated viewer username and password to repeat it in Swagger UI.
+In another PowerShell terminal in the same directory use the following example. For the real release substitute .local/demo/client.json. Open http://127.0.0.1:8001/docs and select Authorize with the generated viewer username and password to repeat it in Swagger UI.
 
 ~~~powershell
-$base='http://127.0.0.1:8000'
+$base='http://127.0.0.1:8001'
 $users=Get-Content .local/member3/client.json -Raw | ConvertFrom-Json
 $login=Invoke-RestMethod "$base/login" -Method Post -Body @{username='viewer';password=$users.viewer}
 $headers=@{Authorization="Bearer $($login.access_token)"}
@@ -49,6 +51,8 @@ python -m workshop.red_green
 
 The first smoke test creates its own container, checks the image file list and UID, mounts three files read-only, discovers the mapped port, authenticates and checks HTTP responses. Compose uses the full local release and SQLite by default. The host Uvicorn commands exercise Cosmos. For fixture-only Compose set RETAIL_BUNDLE to ./work/member3 and RETAIL_ENV_FILE to .local/member3/server.env before startup.
 
+For an emulator-backed Compose demonstration, dot-source scripts/emulators.ps1, provision the two Cosmos containers as in README, and set PROJECTION_BACKEND and AUTH_BACKEND to cosmos before starting Compose. The container connects to the host emulator through host.docker.internal.
+
 For a new change branch from an updated main. The original integration PR used feature/model-ci. Use feature/serving-ci for your next change.
 
 ~~~powershell
@@ -63,3 +67,4 @@ gh pr create --base main --head feature/serving-ci --fill
 ~~~
 
 For a fresh workshop integration branch use `git switch -c feature/model-ci` when that branch name is available. The GitHub web Compare & pull request button works without gh. In Settings → Branches protect main, require status checks, select merge-gate, require up-to-date branches and enforce for administrators. The final job checks both job conclusions even when Docker is skipped. Hand over the URL, release digest, schema, CI run links and status-code evidence. Keep client.json and server.env local.
+

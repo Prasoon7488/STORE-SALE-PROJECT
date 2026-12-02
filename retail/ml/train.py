@@ -154,8 +154,8 @@ def produce(gold, release, limit, scope):
     future["created_at"] = metrics["trained_at"]
     future.to_parquet(release / "forecasts.parquet", index=False)
     order = pd.read_parquet(gold / "submission_order.parquet")
-    projected = future.set_index("id", verify_integrity=True).prediction
-    if order.id.duplicated().any() or set(order.id) != set(projected.index):
+    projected = future.set_index("id").prediction
+    if not projected.index.is_unique or order.id.duplicated().any() or set(order.id) != set(projected.index):
         raise ValueError("Forecast and sample submission IDs differ")
     order.assign(sales=order.id.map(projected)).to_csv(release / "submission.csv", index=False)
     return metrics, future

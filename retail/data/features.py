@@ -37,7 +37,7 @@ class History:
         out["horizon"] = (out.date - origin).dt.days
         if not out.horizon.between(1, HORIZON).all():
             raise ValueError("Dates outside supported forecast horizon")
-        out["day"], out["month"], out["year"], out["dow"] = dt.day, dt.month, dt.year, dt.dayofweek
+        out["day"], out["month"], out["year"], out["dow"] = dt.day, dt.month, dt.year, dt.day_of_week
         out["weekend"] = (out.dow >= 5).astype(int)
         out["payday"] = ((out.day == 15) | dt.is_month_end).astype(int)
         out["store_code"] = out.store_nbr.astype(str)

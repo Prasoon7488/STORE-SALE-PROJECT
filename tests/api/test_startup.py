@@ -45,18 +45,19 @@ def test_pipeline_is_loaded_once_for_multiple_requests(settings,monkeypatch):
             assert r.status_code==200
     assert calls==[settings[0]/"model.joblib"]
 
-def test_cosmos_partition_id_and_marker_written_last(settings):
+@pytest.mark.parametrize("field",["store_nbr","product_id"])
+def test_cosmos_partition_id_and_marker_written_last(settings,field):
     rows={}
     class MemoryContainer:
         def read(self):
-            return {"partitionKey":{"paths":["/store_nbr"]}}
+            return {"partitionKey":{"paths":["/"+field]}}
         def execute_item_batch(self, batch_operations, partition_key):
             for operation,(doc,) in batch_operations:
-                assert operation=="upsert" and doc["store_nbr"]==partition_key
+                assert operation=="upsert" and doc[field]==partition_key
                 rows[(partition_key,doc["id"])]=doc
         def upsert_item(self,doc):
             assert len(rows)==doc["rows"]
-            rows[(0,doc["id"])]=doc
+            rows[(doc[field],doc["id"])]=doc
         def read_item(self,item,partition_key):
             return rows[(partition_key,item)]
     container=MemoryContainer()

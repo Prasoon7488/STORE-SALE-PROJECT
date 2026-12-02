@@ -39,7 +39,7 @@ python -m retail.api.publish --artifacts artifacts --backend cosmos
 python -m retail.api.identities --server-env .local/demo/server.env
 $env:PROJECTION_BACKEND='cosmos'
 $env:AUTH_BACKEND='cosmos'
-python -m uvicorn retail.api.app:app --env-file .local/demo/server.env --host 127.0.0.1 --port 8000
+python -m uvicorn retail.api.app:app --env-file .local/demo/server.env --host 127.0.0.1 --port 8001
 ~~~
 
 Bronze preserves the source bytes. Silver writes typed tables and quarantine. Gold writes row-level feature parts. Training saves the fitted pipeline, metrics, inventory forecasts and sample-ordered submission. The next commands publish SQLite and Cosmos projections, upload the lake to Azurite, provision salted demo identities, and start the protected API. Use a second terminal for requests.
@@ -69,3 +69,4 @@ flowchart LR
 Data engineering controls the lake writer. Training reads Silver-grain features and writes release-specific Gold results. Applications point-read the published horizon. In Azure use separate writer and reader identities and retention policies. In the workshop both emulators persist locally. SQLite and injected identity settings support independent testing.
 
 See the [schema and feature dictionary](docs/contracts.md), [model card](docs/model-card.md), [verification and slide traceability](docs/verification.md), and [demonstration and viva](docs/demo.md).
+

@@ -13,6 +13,7 @@ __pycache__/
 *.zip
 lake/
 artifacts/
+artifacts-*/
 work/
 reports/
 dist/

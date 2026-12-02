@@ -1,6 +1,6 @@
 # Shared contracts and ownership
 
-Contract release `favorita-direct-v1` uses Python 3.14 and the two pinned requirements files. All commands run at the repository root. Each member can start from the shared contract and fixtures on main.
+Contract release `favorita-direct-v2` uses Python 3.14 and the two pinned requirements files. All commands run at the repository root. Each member can start from the shared contract and fixtures on main. The version 2 chronological boundaries are 70% training dates, 10% validation dates and 20% test dates. The saved model may select a subset of the 25 input fields, but the published serving schema stays stable.
 
 | Owner | Writes | Reads | Handover |
 |---|---|---|---|
@@ -47,3 +47,4 @@ One direct prediction targets one calendar date, store and family, 1–16 days a
 - Forecast rows retain the input features and add prediction, recommended_inventory, demand_risk, batch_id, pipeline_run, feature_version, model_version, source_checksum and created_at. Member 3 converts these rows to read-only serving documents. SQLite runs locally. Cosmos uses a point read by numeric store_nbr partition and a versioned document ID.
 - POST /predict accepts date (YYYY-MM-DD), store_nbr (positive integer), family (text) and onpromotion (nonnegative integer). Lookup supplies historical features. The caller may vary the planned promotion. A 200 response has exactly one numeric field, prediction. Missing coverage gives 404. Admin and viewer may predict. The stored business forecast is available via GET /forecast with date, store_nbr and family query parameters.
 - Serve only trusted release directories. A separately supplied SHA-256 digest is checked before deserialization. CI fixture releases and full-data releases use separate directories and explicitly identified metrics.
+

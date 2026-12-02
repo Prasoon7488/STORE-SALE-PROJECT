@@ -1,5 +1,7 @@
 name: Retail CI
 on:
+  push:
+    branches: [publish/approved-project]
   pull_request:
     branches: [main]
 permissions:
@@ -46,6 +48,8 @@ jobs:
           path: |
             reports/pytest.xml
             work/ci/artifacts/metrics.json
+            work/ci/artifacts/metrics_by_split.csv
+            work/ci/artifacts/feature_importance.csv
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:

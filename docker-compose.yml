@@ -1,0 +1,37 @@
+services:
+  api:
+    build: .
+    env_file: ${RETAIL_ENV_FILE:-.local/demo/server.env}
+    environment:
+      ARTIFACT_DIR: /app/artifacts
+      PROJECTION_BACKEND: ${PROJECTION_BACKEND:-sqlite}
+      AUTH_BACKEND: ${AUTH_BACKEND:-env}
+      COSMOS_ENDPOINT: ${DOCKER_COSMOS_ENDPOINT:-http://host.docker.internal:8081}
+      COSMOS_KEY: ${COSMOS_KEY:-}
+      COSMOS_DATABASE: ${COSMOS_DATABASE:-day2_lab}
+      COSMOS_CONTAINER: ${COSMOS_CONTAINER:-gold_demand_summary}
+      COSMOS_USERS_CONTAINER: ${COSMOS_USERS_CONTAINER:-users}
+    ports:
+      - "127.0.0.1:18080:8000"
+    volumes:
+      - ${RETAIL_BUNDLE:-./artifacts}/model.joblib:/app/artifacts/model.joblib:ro
+      - ${RETAIL_BUNDLE:-./artifacts}/metrics.json:/app/artifacts/metrics.json:ro
+      - ${RETAIL_BUNDLE:-./artifacts}/projection.sqlite:/app/artifacts/projection.sqlite:ro
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    profiles: ["storage"]
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - retail-blob:/data
+  cosmos:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+    profiles: ["cosmos"]
+    command: ["--protocol","http"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - retail-cosmos:/data
+volumes:
+  retail-blob:
+  retail-cosmos:

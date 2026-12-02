@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!requirements-serving.txt
+!retail/
+!retail/__init__.py
+!retail/contract.py
+!retail/inference.py
+!retail/passwords.py
+!retail/api/
+!retail/api/__init__.py
+!retail/api/auth.py
+!retail/api/store.py
+!retail/api/app.py

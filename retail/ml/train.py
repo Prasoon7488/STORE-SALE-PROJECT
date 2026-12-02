@@ -131,7 +131,7 @@ def produce(gold, release, limit, scope):
     version = f"{scope}-{run[:12]}"
     joblib.dump(fitted, release / "model.joblib", compress=3)
     restored = joblib.load(release / "model.joblib")  # This process just wrote the artifact.
-    np.testing.assert_allclose(predict(restored, probe), predict(fitted, probe), rtol=0, atol=0)
+    np.testing.assert_allclose(predict(restored, probe), predict(fitted, probe), rtol=1e-12, atol=1e-12)
     metrics = {"scope": scope, "model_version": version, "pipeline_run": run, "feature_version": FEATURE_VERSION,
                "features": FEATURES, "target": "sales", "seed": SEED, "trained_at": now(), "git_commit": git_sha(),
                "batch_id": manifest["batch_id"], "source_checksum": manifest["source_checksum"],

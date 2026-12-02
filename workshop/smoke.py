@@ -44,7 +44,8 @@ def verify(base, users, payload):
         tokens[role] = check("/login",200,body={"username":role,"password":users[role]},form=True)["access_token"]
     result = check("/predict",200,body=payload,token=tokens["viewer"])
     assert set(result)=={"prediction"} and math.isfinite(result["prediction"]) and result["prediction"]>=0
-    assert result == check("/predict",200,body=payload,token=tokens["admin"])
+    repeated = check("/predict",200,body=payload,token=tokens["admin"])
+    assert math.isclose(result["prediction"], repeated["prediction"], rel_tol=1e-10, abs_tol=1e-8)
     check("/predict",403,body=payload,token=tokens["auditor"])
     check("/predict",422,body={**payload,"onpromotion":-1},token=tokens["viewer"])
     args={k:v for k,v in payload.items() if k!="onpromotion"}

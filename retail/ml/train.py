@@ -183,6 +183,10 @@ def produce(gold, release, limit, scope):
                                    for k,v in baselines.items()}}
     metrics["quality_gate"] = quality(metrics)
     write_json(release / "metrics.json", metrics)
+    pd.DataFrame([{"split": split, **values} for split, values in metrics["metrics_by_split"].items()]).to_csv(
+        release / "metrics_by_split.csv", index=False)
+    pd.DataFrame([{"feature": name, **values} for name, values in importance.items()]).sort_values(
+        "mae_increase_mean", ascending=False).to_csv(release / "feature_importance.csv", index=False)
     print("Holdout", metrics["candidate"], "baseline MAEs", {k:v["mae"] for k,v in baselines.items()}, flush=True)
     future = pd.concat(parts(gold, ["forecast"]), ignore_index=True).drop(columns="sales")
     future["prediction"] = predict(restored, future)

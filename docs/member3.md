@@ -1,6 +1,6 @@
 # Member 3 · Your serving and CI handover
 
-The verified full-model container is available at http://127.0.0.1:18080/docs. Use the viewer password in .local/demo/client.json there. Port 8000 currently belongs to a separate FastAPI application. The commands below start an independent fixture service on port 8001.
+The version 2 model trained with chronological 70/10/20 dates is available at http://127.0.0.1:18081/docs. Use the viewer password in .local/demo-v2/client.json there. The earlier version 1 container is at port 18080. Port 8000 belongs to a separate FastAPI application. The commands below start an independent fixture service on port 8001.
 
 Own retail/api, retail/passwords.py, Dockerfile, .dockerignore, docker-compose.yml, workshop/smoke.py, tests/api, the cross-module integration test and .github. Member 1 supplies the feature schema. Member 2 supplies a trusted fitted release. You can exercise your complete service before either handover.
 
